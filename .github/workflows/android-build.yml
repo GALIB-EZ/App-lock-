@@ -20,7 +20,9 @@ jobs:
       - name: Extract Android project ZIP
         run: |
           mkdir -p extracted
-          unzip -q APP_LOCK_Android14_A52s.zip -d extracted
+          
+
+          unzip -q APP_LOCK_2.2.2_compile_fix.zip -d extracted
 
           PROJECT_DIR=$(find extracted -type f -name settings.gradle.kts -print -quit | xargs dirname)
 
