@@ -21,23 +21,16 @@ jobs:
         run: |
           mkdir -p extracted
           unzip -q APP_LOCK_Android14_A52s.zip -d extracted
-          echo "Checking extracted files:"
-          find extracted -maxdepth 4 -type f | head -80
 
-          WRAPPER=$(find extracted -type f -name gradlew -print -quit)
+          PROJECT_DIR=$(find extracted -type f -name settings.gradle.kts -print -quit | xargs dirname)
 
-          if [ -z "$WRAPPER" ]; then
-            echo "ERROR: No Gradle wrapper found in ZIP."
+          if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR/app" ]; then
+            echo "ERROR: Android project not found"
             exit 1
           fi
 
-          PROJECT_DIR=$(dirname "$WRAPPER")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-
-          if [ ! -d "$PROJECT_DIR/app" ]; then
-            echo "ERROR: Android app folder not found."
-            exit 1
-          fi
+          echo "Found project at $PROJECT_DIR"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -55,21 +48,19 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: Build APP LOCK APK
         run: |
           cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
-
-      - name: Prepare APK
-        run: |
-          mkdir -p apk-output
-          cp "$PROJECT_DIR"/app/build/outputs/apk/debug/*.apk apk-output/APP-LOCK-debug.apk
+          gradle --version
+          gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: APP-LOCK-APK
-          path: apk-output/APP-LOCK-debug.apk
+          path: extracted/**/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
           
