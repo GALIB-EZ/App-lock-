@@ -22,7 +22,7 @@ jobs:
           mkdir -p extracted
           
 
-          unzip -q APP_LOCK_2.2.2_compile_fix.zip -d extracted
+          unzip -q APP_LOCK_2.3.0_optimization.zip -d extracted
 
           PROJECT_DIR=$(find extracted -type f -name settings.gradle.kts -print -quit | xargs dirname)
 
