@@ -17,16 +17,25 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v4
 
+      
       - name: Extract Android project ZIP
         run: |
-
-          PROJECT_ZIP="APP_LOCK_2.3.0_self_protection.zip
-
+          PROJECT_ZIP=APP_LOCK_2.3.1_self_protection_compile_fix.zip
+          echo "Checking project ZIP..."
+          if [ ! -f "$PROJECT_ZIP" ]; then
+            echo "ERROR: ZIP file not found: $PROJECT_ZIP"
+            exit 1
+          fi
           mkdir -p extracted
           unzip -o "$PROJECT_ZIP" -d extracted
           PROJECT_DIR=$(find extracted -name settings.gradle.kts -printf '%h\n' | head -n 1)
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "ERROR: Gradle project not found inside ZIP"
+            exit 1
+          fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Project directory: $PROJECT_DIR"
+          
 
       - name: Set up Java
         uses: actions/setup-java@v4
