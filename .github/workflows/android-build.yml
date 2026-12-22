@@ -20,7 +20,7 @@ jobs:
       - name: Extract Android project ZIP
         run: |
 
-         PROJECT_ZIP="APP_LOCK_2.3.0_self_protection.zip"
+          PROJECT_ZIP="APP_LOCK_2.3.0_self_protection.zip
 
           mkdir -p extracted
           unzip -o "$PROJECT_ZIP" -d extracted
